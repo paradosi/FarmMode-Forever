@@ -68,7 +68,10 @@ function methods.SetFormattedText(self, f, ...) self.text = f:format(...) end
 function methods.GetText(self) return self.text end
 function methods.GetName(self) return self.name end
 function methods.GetChildren(self) return unpack(self.children) end
-function methods.CreateTexture(self) return NewWidget("Texture") end
+function methods.CreateTexture(self) local t = NewWidget("Texture"); t.parent = self; return t end
+function methods.CreateAnimationGroup() return NewWidget("AnimationGroup") end  -- LibDBIcon
+function methods.CreateAnimation() return NewWidget("Animation") end
+function methods.GetParent(self) return self.parent end
 function methods.CreateFontString(self) return NewWidget("FontString") end
 function methods.CreateMaskTexture(self) return NewWidget("MaskTexture") end
 function methods.GetThumbTexture(self)
@@ -211,9 +214,12 @@ SlashCmdList = {}
 ---- Load in TOC order
 
 local ns = {}
+-- the vendored libraries (Libs/) expect these WoW string/table globals
+strmatch = string.match
+if not rawget(_G, "wipe") then wipe = function(t) for k in pairs(t) do t[k] = nil end return t end end
 for line in io.lines("FarmModeForever.toc") do
     if line:match("%.lua$") then
-        local chunk = assert(loadfile(line))
+        local chunk = assert(loadfile((line:gsub("\\", "/"))))
         chunk("FarmModeForever", ns)
     end
 end
